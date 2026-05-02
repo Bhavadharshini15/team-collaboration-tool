@@ -1,0 +1,15 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY server/package*.json ./
+
+RUN npm ci --only=production
+
+COPY server/src ./src
+COPY server/migrations ./migrations
+COPY server/scripts ./scripts
+
+EXPOSE 8080
+
+CMD ["npm", "start"]
