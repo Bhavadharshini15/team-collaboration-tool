@@ -114,3 +114,39 @@ export const searchMessages = async (channelId, query, limit = 20) => {
   );
   return result.rows;
 };
+
+/**
+ * Fetch messages with aggregated reactions for a channel.
+ * Returns messages in ascending order with their reactions array included.
+ */
+export const getMessagesWithReactions = async (channelId, limit = 50, offset = 0) => {
+  const result = await pool.query(
+    `SELECT
+       m.id, m.channel_id, m.sender_id, m.content,
+       m.thread_parent_id, m.edited_at, m.created_at,
+       u.name   AS sender_name,
+       u.avatar_url AS sender_avatar,
+       COALESCE(
+         json_agg(
+           json_build_object('emoji', r.emoji, 'count', r.cnt, 'user_ids', r.user_ids)
+         ) FILTER (WHERE r.emoji IS NOT NULL),
+         '[]'::json
+       ) AS reactions
+     FROM messages m
+     JOIN users u ON m.sender_id = u.id
+     LEFT JOIN (
+       SELECT message_id, emoji,
+              COUNT(*)       AS cnt,
+              array_agg(user_id) AS user_ids
+       FROM message_reactions
+       GROUP BY message_id, emoji
+     ) r ON r.message_id = m.id
+     WHERE m.channel_id = $1 AND m.thread_parent_id IS NULL
+     GROUP BY m.id, u.name, u.avatar_url
+     ORDER BY m.created_at DESC
+     LIMIT $2 OFFSET $3`,
+    [channelId, limit, offset]
+  );
+  return result.rows.reverse();
+};
+

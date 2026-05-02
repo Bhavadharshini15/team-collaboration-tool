@@ -1,6 +1,7 @@
 import {
   createMessage,
   getMessages,
+  getMessagesWithReactions,
   getThreadMessages,
   getMessageById,
   updateMessage,
@@ -64,7 +65,7 @@ export const getChannelMessages = async (req, res, next) => {
       return res.status(403).json({ error: 'Access denied' });
     }
 
-    const messages = await getMessages(channelId, parseInt(limit), parseInt(offset));
+    const messages = await getMessagesWithReactions(channelId, parseInt(limit), parseInt(offset));
     res.json(messages);
   } catch (error) {
     next(error);
@@ -151,6 +152,18 @@ export const editMessage = async (req, res, next) => {
     }
 
     const updated = await updateMessage(messageId, content);
+
+    // Broadcast update via Socket.io
+    const io = getIO();
+    if (io) {
+      io.to(`channel:${message.channel_id}`).emit('message_updated', {
+        messageId,
+        channelId: message.channel_id,
+        content: updated.content,
+        editedAt: updated.edited_at,
+      });
+    }
+
     res.json(updated);
   } catch (error) {
     next(error);
@@ -171,7 +184,15 @@ export const deleteMessageHandler = async (req, res, next) => {
       return res.status(403).json({ error: 'Can only delete own messages' });
     }
 
+    const channelId = message.channel_id;
     await deleteMessage(messageId);
+
+    // Broadcast deletion via Socket.io
+    const io = getIO();
+    if (io) {
+      io.to(`channel:${channelId}`).emit('message_deleted', { messageId, channelId });
+    }
+
     res.json({ message: 'Message deleted' });
   } catch (error) {
     next(error);
@@ -199,8 +220,20 @@ export const addReactionHandler = async (req, res, next) => {
       return res.status(403).json({ error: 'Access denied' });
     }
 
-    const reaction = await addReaction(messageId, req.user.userId, emoji);
-    res.status(201).json(reaction);
+    await addReaction(messageId, req.user.userId, emoji);
+    const reactions = await getReactions(messageId);
+
+    // Broadcast reaction update
+    const io = getIO();
+    if (io) {
+      io.to(`channel:${message.channel_id}`).emit('reaction_updated', {
+        messageId,
+        channelId: message.channel_id,
+        reactions,
+      });
+    }
+
+    res.status(201).json({ reactions });
   } catch (error) {
     next(error);
   }
@@ -222,7 +255,19 @@ export const removeReactionHandler = async (req, res, next) => {
     }
 
     await removeReaction(messageId, req.user.userId, emoji);
-    res.json({ message: 'Reaction removed' });
+    const reactions = await getReactions(messageId);
+
+    // Broadcast reaction update
+    const io = getIO();
+    if (io) {
+      io.to(`channel:${message.channel_id}`).emit('reaction_updated', {
+        messageId,
+        channelId: message.channel_id,
+        reactions,
+      });
+    }
+
+    res.json({ reactions });
   } catch (error) {
     next(error);
   }

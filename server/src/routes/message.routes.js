@@ -8,27 +8,23 @@ import {
   deleteMessageHandler,
   addReactionHandler,
   removeReactionHandler,
-  searchMessagesHandler,
+  searchMessagesHandler
 } from '../controllers/message.controller.js';
 
 const router = express.Router();
 
 router.use(authenticateToken);
 
-// Channel messages
-router.get('/:channelId', getChannelMessages);
-router.post('/:channelId', sendMessage);
-router.get('/:channelId/search', searchMessagesHandler);
+router.get('/channel/:channelId', getChannelMessages);
+router.post('/channel/:channelId', sendMessage);
 
-// Thread replies
-router.get('/thread/:messageId', getThreadMessagesHandler);
-
-// Message operations
+router.get('/:messageId/thread', getThreadMessagesHandler);
 router.put('/:messageId', editMessage);
 router.delete('/:messageId', deleteMessageHandler);
 
-// Reactions
 router.post('/:messageId/reactions', addReactionHandler);
 router.delete('/:messageId/reactions', removeReactionHandler);
+
+router.get('/channel/:channelId/search', searchMessagesHandler);
 
 export default router;
