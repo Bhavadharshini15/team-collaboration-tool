@@ -40,106 +40,83 @@ export default function RegisterPage() {
 
   return (
     <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: 'var(--bg-primary)',
-      padding: 24,
+      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      background: 'var(--bg-primary)', padding: 24, position: 'relative', overflow: 'hidden'
     }}>
-      {/* Background orbs */}
-      <div style={{
-        position: 'fixed', width: 600, height: 600, borderRadius: '50%',
-        top: -200, right: -200,
-        background: 'radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 70%)',
-        pointerEvents: 'none',
-      }} />
-      <div style={{
-        position: 'fixed', width: 400, height: 400, borderRadius: '50%',
-        bottom: -100, left: -100,
-        background: 'radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 70%)',
-        pointerEvents: 'none',
-      }} />
+      {/* Animated Background Orbs */}
+      <div style={{ position: 'absolute', width: '60vw', height: '60vw', borderRadius: '50%', top: '-20%', right: '-20%', background: 'radial-gradient(circle, rgba(249,115,22,0.1) 0%, transparent 70%)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', width: '50vw', height: '50vw', borderRadius: '50%', bottom: '-10%', left: '-10%', background: 'radial-gradient(circle, rgba(245,158,11,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
-      <div style={{
-        width: '100%', maxWidth: 440,
-        background: 'var(--bg-secondary)',
-        border: '1px solid var(--border)',
-        borderRadius: 'var(--radius-xl)',
-        padding: '40px 36px',
-        boxShadow: 'var(--shadow-lg)',
-        position: 'relative', zIndex: 1,
-        animation: 'fadeIn 0.3s ease',
+      <div className="glass-card" style={{
+        width: '100%', maxWidth: 480, padding: '48px 40px', position: 'relative', zIndex: 1,
       }}>
-        <div style={{ textAlign: 'center', marginBottom: 32 }}>
+        <div style={{ textAlign: 'center', marginBottom: 36 }}>
           <div style={{
-            width: 48, height: 48,
-            background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-            borderRadius: 14, margin: '0 auto 16px',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontWeight: 800, fontSize: 22, color: '#fff', fontFamily: 'var(--font-display)',
-            boxShadow: '0 0 30px rgba(99,102,241,0.25)',
+            width: 52, height: 52, background: 'linear-gradient(135deg, var(--accent), var(--accent-hover))',
+            borderRadius: 16, margin: '0 auto 20px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontWeight: 800, fontSize: 26, color: '#fff', fontFamily: 'var(--font-display)',
+            boxShadow: '0 0 32px var(--accent-glow)',
           }}>T</div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, fontFamily: 'var(--font-display)', marginBottom: 6 }}>
+          <h1 style={{ fontSize: '1.75rem', fontWeight: 800, fontFamily: 'var(--font-display)', marginBottom: 8, letterSpacing: '-0.5px' }}>
             Create your account
           </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>
-            Join TeamSync and start collaborating
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem' }}>
+            Join TeamSync and start collaborating instantly
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div className="input-group">
             <label htmlFor="reg-name">Full name</label>
-            <div style={{ position: 'relative' }}>
-              <User size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-              <input id="reg-name" type="text" className="input-field" placeholder="Jane Smith" style={{ paddingLeft: 38 }} required {...field('name')} autoComplete="name" />
+            <div className="relative">
+              <User size={18} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+              <input id="reg-name" type="text" className="input-field" placeholder="Jane Smith" style={{ paddingLeft: 44 }} required {...field('name')} autoComplete="name" />
             </div>
           </div>
 
           <div className="input-group">
             <label htmlFor="reg-email">Email address</label>
-            <div style={{ position: 'relative' }}>
-              <Mail size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-              <input id="reg-email" type="email" className="input-field" placeholder="you@company.com" style={{ paddingLeft: 38 }} required {...field('email')} autoComplete="email" />
+            <div className="relative">
+              <Mail size={18} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+              <input id="reg-email" type="email" className="input-field" placeholder="you@company.com" style={{ paddingLeft: 44 }} required {...field('email')} autoComplete="email" />
             </div>
           </div>
 
           <div className="input-group">
             <label htmlFor="reg-password">Password</label>
-            <div style={{ position: 'relative' }}>
-              <Lock size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+            <div className="relative">
+              <Lock size={18} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input
                 id="reg-password" className="input-field" type={showPw ? 'text' : 'password'}
-                placeholder="Min. 6 characters" style={{ paddingLeft: 38, paddingRight: 40 }}
+                placeholder="Min. 6 characters" style={{ paddingLeft: 44, paddingRight: 44 }}
                 required {...field('password')} autoComplete="new-password"
               />
               <button type="button" onClick={() => setShowPw((s) => !s)}
-                style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}>
-                {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}>
+                {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </div>
 
           <div className="input-group">
             <label htmlFor="reg-confirm">Confirm password</label>
-            <div style={{ position: 'relative' }}>
-              <Lock size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+            <div className="relative">
+              <Lock size={18} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input id="reg-confirm" className="input-field" type={showPw ? 'text' : 'password'}
-                placeholder="Repeat password" style={{ paddingLeft: 38 }}
+                placeholder="Repeat password" style={{ paddingLeft: 44 }}
                 required {...field('confirm')} autoComplete="new-password" />
             </div>
           </div>
 
           <button
             type="submit" className="btn btn-primary w-full" disabled={loading}
-            style={{ justifyContent: 'center', marginTop: 6, padding: '11px 18px' }}
+            style={{ justifyContent: 'center', marginTop: 12, padding: '12px 20px', fontSize: '1rem' }}
           >
-            {loading ? <Spinner size={17} /> : <><Rocket size={16} /> Create account</>}
+            {loading ? <Spinner size={20} /> : <><Rocket size={18} /> Create account</>}
           </button>
         </form>
 
-        <p style={{ textAlign: 'center', marginTop: 24, fontSize: 14, color: 'var(--text-secondary)' }}>
+        <p style={{ textAlign: 'center', marginTop: 32, fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
           Already have an account?{' '}
           <Link to="/login" style={{ color: 'var(--accent)', fontWeight: 600 }}>Sign in</Link>
         </p>

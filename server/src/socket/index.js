@@ -69,9 +69,9 @@ export const initSocket = (httpServer) => {
       });
     });
 
-    // User status update
+    // User status update - only broadcast to shared rooms
     socket.on('update_status', ({ status }) => {
-      io.emit('user_status_changed', {
+      socket.broadcast.emit('user_status_changed', {
         userId: socket.userId,
         status
       });
@@ -80,6 +80,7 @@ export const initSocket = (httpServer) => {
     // Cleanup on disconnect
     socket.on('disconnect', () => {
       console.log(`User ${socket.userId} disconnected: ${socket.id}`);
+      socket.leaveAll();
     });
   });
 

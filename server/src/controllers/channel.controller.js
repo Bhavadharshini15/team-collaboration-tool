@@ -15,18 +15,24 @@ export const listChannels = async (req, res, next) => {
   try {
     const { projectId } = req.query;
 
-    if (!projectId) {
-      return res.status(400).json({ error: 'Project ID is required' });
+    if (projectId) {
+      const membership = await checkProjectMembership(projectId, req.user.userId);
+      if (!membership) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      const channels = await getChannelsByProject(projectId);
+      return res.json(channels);
     }
 
-    const membership = await checkProjectMembership(projectId, req.user.userId);
+    const pool = (await import('../config/db.js')).default;
+    const result = await pool.query(`
+      SELECT DISTINCT c.* FROM channels c
+      JOIN channel_members cm ON c.id = cm.channel_id
+      WHERE cm.user_id = $1
+      ORDER BY c.created_at DESC
+    `, [req.user.userId]);
 
-    if (!membership) {
-      return res.status(403).json({ error: 'Access denied' });
-    }
-
-    const channels = await getChannelsByProject(projectId);
-    res.json(channels);
+    res.json(result.rows || []);
   } catch (error) {
     next(error);
   }

@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, CheckSquare, MessageSquare, Calendar,
-  Search, Bell, ChevronDown, Plus, Settings, LogOut,
-  Layers, Users, FolderKanban,
+  Search, ChevronDown, Plus, Settings, LogOut, FolderKanban
 } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import useProjectStore from '../../store/projectStore';
 import useNotificationStore from '../../store/notificationStore';
+import { useUIStore } from '../../store/uiStore';
 import Avatar from '../ui/Avatar';
 import CreateProjectModal from '../project/CreateProjectModal';
 
@@ -24,6 +24,7 @@ export default function Sidebar() {
   const { user, logout } = useAuthStore();
   const { projects, activeProject, setActiveProject } = useProjectStore();
   const { unreadCount } = useNotificationStore();
+  const { isSidebarOpen } = useUIStore();
   const [showProjects, setShowProjects] = useState(true);
   const [showCreateProject, setShowCreateProject] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -36,26 +37,27 @@ export default function Sidebar() {
 
   return (
     <>
-      <aside className="sidebar">
+      <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
         {/* Logo */}
-        <div style={{ padding: '20px 16px 16px', borderBottom: '1px solid var(--border)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ padding: '24px 20px 16px', borderBottom: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{
-              width: 34, height: 34,
-              background: 'linear-gradient(135deg, var(--accent), var(--accent-purple))',
-              borderRadius: 10,
+              width: 36, height: 36,
+              background: 'linear-gradient(135deg, var(--accent), var(--accent-hover))',
+              borderRadius: 12,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: 800, fontSize: 16, color: '#fff',
+              fontWeight: 800, fontSize: 18, color: '#fff',
               fontFamily: 'var(--font-display)',
+              boxShadow: '0 0 20px var(--accent-glow)',
               flexShrink: 0,
             }}>T</div>
-            <span style={{ fontWeight: 800, fontSize: 17, fontFamily: 'var(--font-display)' }}>TeamSync</span>
+            <span style={{ fontWeight: 800, fontSize: 20, fontFamily: 'var(--font-display)', letterSpacing: '-0.5px' }}>TeamSync</span>
           </div>
         </div>
 
         {/* Navigation */}
-        <nav style={{ padding: '10px 10px 0', flex: 1, overflowY: 'auto' }}>
-          <div style={{ marginBottom: 8 }}>
+        <nav style={{ padding: '16px 12px 0', flex: 1, overflowY: 'auto' }}>
+          <div style={{ marginBottom: 12 }}>
             {navItems.map(({ to, icon: Icon, label }) => (
               <NavLink
                 key={to}
@@ -64,7 +66,7 @@ export default function Sidebar() {
                   `sidebar-nav-item ${isActive ? 'active' : ''}`
                 }
               >
-                <Icon size={17} />
+                <Icon size={18} />
                 <span>{label}</span>
                 {label === 'Messages' && unreadCount > 0 && (
                   <span className="nav-badge">{unreadCount}</span>
@@ -74,24 +76,24 @@ export default function Sidebar() {
           </div>
 
           {/* Projects section */}
-          <div style={{ marginTop: 16 }}>
+          <div style={{ marginTop: 24 }}>
             <div
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                padding: '4px 8px 6px',
+                padding: '4px 12px 8px',
               }}
             >
               <button
                 onClick={() => setShowProjects((s) => !s)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 6,
-                  color: 'var(--text-muted)', fontSize: 11, fontWeight: 600,
-                  letterSpacing: '0.6px', textTransform: 'uppercase',
+                  color: 'var(--text-muted)', fontSize: 11, fontWeight: 700,
+                  letterSpacing: '0.8px', textTransform: 'uppercase',
                   transition: 'color var(--transition)',
                 }}
               >
                 <ChevronDown
-                  size={13}
+                  size={14}
                   style={{ transform: showProjects ? 'rotate(0)' : 'rotate(-90deg)', transition: 'transform 0.2s' }}
                 />
                 Projects
@@ -100,14 +102,14 @@ export default function Sidebar() {
                 className="btn btn-ghost btn-icon"
                 onClick={() => setShowCreateProject(true)}
                 title="New Project"
-                style={{ padding: 3, color: 'var(--text-muted)' }}
+                style={{ padding: 4, color: 'var(--text-muted)' }}
               >
-                <Plus size={14} />
+                <Plus size={16} />
               </button>
             </div>
 
             {showProjects && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {projects.map((project) => (
                   <button
                     key={project.id}
@@ -118,13 +120,14 @@ export default function Sidebar() {
                       style={{
                         width: 8, height: 8, borderRadius: '50%', flexShrink: 0,
                         background: project.color || 'var(--accent)',
+                        boxShadow: `0 0 8px ${project.color || 'var(--accent)'}`,
                       }}
                     />
-                    <span className="truncate" style={{ fontSize: 13 }}>{project.name}</span>
+                    <span className="truncate">{project.name}</span>
                   </button>
                 ))}
                 {projects.length === 0 && (
-                  <p style={{ fontSize: 12, color: 'var(--text-muted)', padding: '4px 8px' }}>
+                  <p style={{ fontSize: 13, color: 'var(--text-muted)', padding: '8px 12px' }}>
                     No projects yet
                   </p>
                 )}
@@ -135,7 +138,7 @@ export default function Sidebar() {
 
         {/* User footer */}
         <div style={{
-          padding: '12px 10px',
+          padding: '16px 12px',
           borderTop: '1px solid var(--border)',
           position: 'relative',
         }}>
@@ -143,25 +146,25 @@ export default function Sidebar() {
             className="sidebar-user-btn"
             onClick={() => setShowUserMenu((s) => !s)}
           >
-            <Avatar user={user} size={30} showStatus />
+            <Avatar user={user} size={36} showStatus />
             <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-              <p style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.3 }} className="truncate">
+              <p style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.2 }} className="truncate">
                 {user?.name}
               </p>
-              <p style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.3 }} className="truncate">
-                {user?.role}
+              <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.4 }} className="truncate">
+                {user?.role || 'Team Member'}
               </p>
             </div>
-            <ChevronDown size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+            <ChevronDown size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
           </button>
 
           {showUserMenu && (
-            <div className="dropdown" style={{ bottom: 'calc(100% + 4px)', top: 'auto', left: 10, right: 10, minWidth: 'auto' }}>
+            <div className="dropdown" style={{ bottom: 'calc(100% + 8px)', top: 'auto', left: 12, right: 12, minWidth: 'auto' }}>
               <div className="dropdown-item" onClick={() => { navigate('/settings'); setShowUserMenu(false); }}>
-                <Settings size={14} /> Settings
+                <Settings size={16} /> Settings
               </div>
               <div className="dropdown-item danger" onClick={handleLogout}>
-                <LogOut size={14} /> Sign out
+                <LogOut size={16} /> Sign out
               </div>
             </div>
           )}
